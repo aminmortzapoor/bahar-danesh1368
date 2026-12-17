@@ -1,65 +1,295 @@
-name: Build Bahar Danesh APK
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+import 'package:flutter/material.dart';
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+void main() {
+  runApp(const BaharDanesh());
+}
 
-      - name: Find ZIP
-        run: |
-          echo "Repository files:"
-          find . -maxdepth 4 -type f | head -100
-          ZIP=$(find . -type f -name "*.zip" -print -quit)
-          if [ -z "$ZIP" ]; then
-            echo "ZIP file not found"
-            exit 1
-          fi
-          mkdir -p /tmp/project
-          unzip -q "$ZIP" -d /tmp/project
+const navy = Color(0xFF172B4D);
+const gold = Color(0xFFC49A45);
+const cream = Color(0xFFFAF6ED);
 
-      - name: Find Flutter project
-        run: |
-          PUBSPEC=$(find /tmp/project -name pubspec.yaml -print -quit)
-          if [ -z "$PUBSPEC" ]; then
-            echo "pubspec.yaml not found in ZIP"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$PUBSPEC")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+class BaharDanesh extends StatelessWidget {
+  const BaharDanesh({super.key});
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'بهار دانش',
+      theme: ThemeData(
+        scaffoldBackgroundColor: cream,
+        colorScheme: ColorScheme.fromSeed(seedColor: navy),
+        useMaterial3: true,
+      ),
+      home: const HomePage(),
+    );
+  }
+}
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
-      - name: Prepare Android
-        run: flutter create --platforms=android --org ir.bahardanesh .
-        working-directory: ${{ env.PROJECT_DIR }}
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
 
-      - name: Install dependencies
-        run: flutter pub get
-        working-directory: ${{ env.PROJECT_DIR }}
+class _HomePageState extends State<HomePage> {
+  int grade = 1;
 
-      - name: Build APK
-        run: flutter build apk --release
-        working-directory: ${{ env.PROJECT_DIR }}
+  final List<String> books = [
+    'فارسی',
+    'نگارش فارسی',
+    'ریاضی',
+    'علوم تجربی',
+    'مطالعات اجتماعی',
+    'قرآن',
+    'هدیه‌های آسمان',
+    'هنر',
+  ];
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: bahar-danesh-release-apk
-          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
+  final List<IconData> icons = [
+    Icons.menu_book,
+    Icons.edit_note,
+    Icons.calculate,
+    Icons.science,
+    Icons.public,
+    Icons.auto_stories,
+    Icons.light_mode,
+    Icons.palette,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: navy,
+          foregroundColor: Colors.white,
+          title: const Text(
+            'بهار دانش',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          centerTitle: true,
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [navy, Color(0xFF345477)],
+                ),
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: Column(
+                children: [
+                  const CircleAvatar(
+                    radius: 48,
+                    backgroundColor: gold,
+                    child: Icon(
+                      Icons.person,
+                      size: 60,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'به دنیای دانایی خوش آمدید',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'اپلیکیشن آموزشی دانش‌آموزان ابتدایی',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'طراح: امین مرتضی پور',
+                    style: TextStyle(
+                      color: Color(0xFFFFD98A),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            const Text(
+              'پایه تحصیلی خود را انتخاب کنید',
+              style: TextStyle(
+                color: navy,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: List.generate(6, (i) {
+                return ChoiceChip(
+                  label: Text('پایه ${i + 1}'),
+                  selected: grade == i + 1,
+                  selectedColor: gold,
+                  onSelected: (_) {
+                    setState(() {
+                      grade = i + 1;
+                    });
+                  },
+                );
+              }),
+            ),
+
+            const SizedBox(height: 25),
+
+            Text(
+              'کتاب‌های پایه $grade',
+              style: const TextStyle(
+                color: navy,
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: books.length,
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.9,
+              ),
+              itemBuilder: (context, index) {
+                return InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BookPage(
+                          title: books[index],
+                          grade: grade,
+                          icon: icons[index],
+                        ),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: gold.withOpacity(0.5),
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icons[index],
+                          size: 55,
+                          color: navy,
+                        ),
+                        const SizedBox(height: 15),
+                        Text(
+                          books[index],
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: navy,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'پایه $grade',
+                          style: const TextStyle(color: gold),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BookPage extends StatelessWidget {
+  final String title;
+  final int grade;
+  final IconData icon;
+
+  const BookPage({
+    super.key,
+    required this.title,
+    required this.grade,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          backgroundColor: navy,
+          foregroundColor: Colors.white,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              Icon(icon, size: 90, color: gold),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 25,
+                  color: navy,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text('پایه تحصیلی $grade'),
+              const Divider(height: 40),
+              const Text(
+                'به بخش آموزش خوش آمدید.',
+                style: TextStyle(fontSize: 20),
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                'درس‌ها و مطالب آموزشی این کتاب در این قسمت قرار می‌گیرند.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, height: 2),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
